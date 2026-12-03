@@ -7,7 +7,7 @@ return {
                 border = { style = "rounded", padding = { 0, 0 } },
                 win_options = {
                     winhighlight = {
-                        Normal = '',
+                        Normal = "NormalFloat",
                         FloatBorder = "LspHoverBorder",
                     },
                 },

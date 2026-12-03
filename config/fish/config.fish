@@ -71,6 +71,7 @@ alias how tldr
 alias pcopy pbcopy
 alias ppaste pbpaste
 alias v 'nvim .'
+alias vi 'nvim .'
 alias vim nvim
 alias g git
 alias gs 'git status'

@@ -106,8 +106,6 @@ brew "mole"                    # mac cleaner
 # ───────────────────────────────
 # Applications (Casks)
 # ───────────────────────────────
-cask "iterm2"               # terminal emulator
-cask "kitty"                # primary terminal emulator
 cask "wezterm@nightly"      # gpu terminal
 cask "docker-desktop"       # container platform
 cask "mitmproxy"            # http proxy

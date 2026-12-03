@@ -3,8 +3,9 @@
 -- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
 --       as this provides autocomplete and documentation while editing
 
----@type LazySpec
+local colorscheme = "moss-cathedral"
 
+---@type LazySpec
 return {
     "AstroNvim/astroui",
     ---@type AstroUIOpts
@@ -12,31 +13,21 @@ return {
         style = {
             inactive = false,
         },
-        -- change colorscheme
-        colorscheme = "misty-forest", -- set the colorscheme to use
-        -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
+        colorscheme = colorscheme,
         highlights = {
-            init = {
-                -- Normal = { bg = "#212830" },
-                NormalNC = { bg = "NONE" },
-                NormalFloat = { bg = "NONE" },
-                FloatBorder = { bg = "NONE" },
-                WinSeparator = { fg = "#606060" },
-                SignColumn = { bg = "NONE" },
-                NeoTreeNormal = { bg = "NONE" },
-                NeoTreeNormalNC = { bg = "NONE" },
-                NeoTreeWinSeparator = { fg = "#606060", bg = "NONE" },
-            }, -- this table overrides highlights in all themes
-            ["misty-forest"] = {
-                NormalNC = { fg = "#c4d2c5", bg = "#131a16" },
-                NormalFloat = { fg = "#c4d2c5", bg = "#1c2620" },
-                FloatBorder = { fg = "#55665a", bg = "#1c2620" },
-                WinSeparator = { fg = "#2c3f33", bg = "#131a16" },
-                SignColumn = { bg = "#131a16" },
-                NeoTreeNormal = { fg = "#c4d2c5", bg = "#131a16" },
-                NeoTreeNormalNC = { fg = "#c4d2c5", bg = "#131a16" },
-                NeoTreeWinSeparator = { fg = "#2c3f33", bg = "#131a16" },
-            },
+            init = function(name)
+                if name == colorscheme then return end -- Moss Cathedral defines its own highlights.
+                return {
+                    NormalNC = { bg = "NONE" },
+                    NormalFloat = { bg = "NONE" },
+                    FloatBorder = { bg = "NONE" },
+                    WinSeparator = { fg = "#606060" },
+                    SignColumn = { bg = "NONE" },
+                    NeoTreeNormal = { bg = "NONE" },
+                    NeoTreeNormalNC = { bg = "NONE" },
+                    NeoTreeWinSeparator = { fg = "#606060", bg = "NONE" },
+                }
+            end,
             astrodark = { -- a table of overrides/changes when applying the astrotheme theme
                 Normal = { bg = "#212830" },
                 NormalNC = { bg = "NONE" }, -- set the background of NormalNC to transparent

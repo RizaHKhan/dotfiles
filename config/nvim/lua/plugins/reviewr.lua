@@ -1,5 +1,23 @@
-local function enable_lig_detection()
+local function enable_rex_detection()
     local rex = require "reviewr.rex"
+    local available = rex.available
+    rex.available = function()
+        if available() then return true end
+        -- Recent Rex releases export REX_BLOCK but no longer export REX_SESSION.
+        -- Reviewr needs the session both to enable Rex and to rank local panes.
+        local block = vim.env.REX_BLOCK
+        if not block or block == "" or vim.fn.executable("rex") ~= 1 then return false end
+        local output = vim.fn.system { "rex", "whoami", "--json" }
+        if vim.v.shell_error ~= 0 then return false end
+        local ok, location = pcall(vim.json.decode, output)
+        if not ok or type(location) ~= "table" or location.block_id ~= block
+            or type(location.session_id) ~= "string" or location.session_id == "" then
+            return false
+        end
+        vim.env.REX_SESSION = location.session_id
+        return available()
+    end
+
     local terminals = rex.terminals
     rex.terminals = function()
         local list = terminals()
@@ -12,6 +30,7 @@ local function enable_lig_detection()
             if pid then
                 processes[tonumber(pid)] = {
                     parent = tonumber(parent),
+                    tty = tty,
                     active = group == foreground and tty ~= "??",
                     args = args,
                 }
@@ -20,10 +39,13 @@ local function enable_lig_detection()
         local agents = require("reviewr.config").get().agents
         for _, terminal in ipairs(list) do
             local fg = terminal.foreground or {}
-            if fg.name == "login" or fg.name == "lig" then
+            local wrapper = processes[fg.pid]
+            if wrapper and (fg.name == "login" or fg.name == "lig") then
                 local matches = {}
                 for pid, process in pairs(processes) do
-                    if process.active then
+                    -- An agent can spawn another agent on a separate PTY.
+                    -- Only the wrapper's own terminal receives Reviewr's input.
+                    if process.active and process.tty == wrapper.tty then
                         local ancestor, seen = pid, {}
                         while processes[ancestor] and not seen[ancestor] and ancestor ~= fg.pid do
                             seen[ancestor] = true
@@ -126,10 +148,12 @@ local function send_comments()
         -- Only clear after delivery to an agent, not a fallback inbox/clipboard.
         local fallback = destination == "clipboard"
             or (destination or ""):find("/.reviewr/inbox/", 1, true)
-        if not fallback then
-            for _, c in ipairs(comments) do
-                if c.sent then reviewr.delete_comment(c.id) end
-            end
+        if fallback then
+            vim.notify("Reviewr: not sent to an agent; exported to " .. destination, vim.log.levels.WARN)
+            return
+        end
+        for _, c in ipairs(comments) do
+            if c.sent then reviewr.delete_comment(c.id) end
         end
         vim.notify("Reviewr: " .. result .. " comments exported to " .. tostring(destination))
     end)
@@ -143,7 +167,7 @@ return {
         send_mode = "submit",
     },
     config = function(_, opts)
-        enable_lig_detection()
+        enable_rex_detection()
         require("reviewr").setup(opts)
     end,
     keys = {

@@ -1,32 +1,35 @@
--- Rex Misty Forest's sRGB source palette, adapted for Neovim.
+-- Rex Moss Cathedral's sRGB palette, adapted for Neovim.
 local c = {
-    bg = "#131a16",
-    fg = "#c4d2c5",
-    cursor = "#9dc2a0",
-    selection = "#2c3f33",
-    white = "#e2ece2",
-    black = "#1c2620",
-    red = "#cf7a70",
-    green = "#8fbf8f",
-    yellow = "#c9ad72",
-    blue = "#77a3b5",
-    purple = "#a793bb",
-    cyan = "#7cb5a3",
-    gray = "#aebbaf",
-    muted = "#55665a",
-    bright_red = "#e09489",
-    bright_green = "#a9d6a6",
-    bright_yellow = "#ddc48d",
-    bright_blue = "#93bccb",
-    bright_purple = "#bfadd1",
-    bright_cyan = "#97cdbb",
+    bg = "#0e170f", -- for text on accents; the editor canvas uses the terminal default
+    fg = "#c6d5c2",
+    cursor = "#8fd48f",
+    selection = "#27402a",
+    white = "#e4eee1",
+    black = "#1a261b",
+    popup = "#29382c",
+    popup_selection = "#3b5140",
+    popup_border = "#70846f",
+    red = "#d4756b",
+    green = "#74bd74",
+    yellow = "#cdb35e",
+    blue = "#6d9cba",
+    purple = "#a488bd",
+    cyan = "#6bb8a0",
+    gray = "#aabca6",
+    muted = "#52654f",
+    bright_red = "#e39187",
+    bright_green = "#92d492",
+    bright_yellow = "#e0ca7e",
+    bright_blue = "#8ab6d1",
+    bright_purple = "#bba4d2",
+    bright_cyan = "#89d0b8",
 }
 
 vim.opt.termguicolors = true
 vim.opt.background = "dark"
 vim.cmd "highlight clear"
 if vim.fn.exists "syntax_on" == 1 then vim.cmd "syntax reset" end
-vim.g.colors_name = "misty-forest"
+vim.g.colors_name = "moss-cathedral"
 
 local ansi = {
     c.black, c.red, c.green, c.yellow, c.blue, c.purple, c.cyan, c.gray,
@@ -38,22 +41,20 @@ for i, color in ipairs(ansi) do
 end
 
 local groups = {
-    Normal = { fg = c.fg, bg = c.bg },
-    NormalNC = { fg = c.fg, bg = c.bg },
-    NormalFloat = { fg = c.fg, bg = c.black },
-    FloatBorder = { fg = c.muted, bg = c.black },
-    FloatTitle = { fg = c.cursor, bg = c.black, bold = true },
+    -- Let Rex (or another terminal) paint the canvas with its current background.
+    Normal = { fg = c.fg, bg = "NONE" },
+    NormalFloat = { fg = c.fg, bg = c.popup },
+    FloatBorder = { fg = c.popup_border, bg = c.popup },
+    FloatTitle = { fg = c.cursor, bg = c.popup, bold = true },
     Cursor = { fg = c.bg, bg = c.cursor },
     CursorLine = { bg = c.black },
     CursorColumn = { bg = c.black },
     ColorColumn = { bg = c.black },
     LineNr = { fg = c.muted },
     CursorLineNr = { fg = c.cursor, bold = true },
-    SignColumn = { fg = c.fg, bg = c.bg },
-    FoldColumn = { fg = c.muted, bg = c.bg },
+    FoldColumn = { fg = c.muted },
     Folded = { fg = c.gray, bg = c.black },
-    WinSeparator = { fg = c.selection, bg = c.bg },
-    EndOfBuffer = { fg = c.bg },
+    WinSeparator = { fg = c.selection },
     NonText = { fg = c.muted },
     Whitespace = { fg = c.selection },
     SpecialKey = { fg = c.muted },
@@ -63,17 +64,17 @@ local groups = {
     CurSearch = { fg = c.bg, bg = c.bright_yellow },
     Substitute = { fg = c.bg, bg = c.red },
     MatchParen = { fg = c.bright_yellow, bg = c.selection, bold = true },
-    Pmenu = { fg = c.fg, bg = c.black },
-    PmenuSel = { fg = c.white, bg = c.selection, bold = true },
-    PmenuSbar = { bg = c.black },
-    PmenuThumb = { bg = c.muted },
+    Pmenu = { fg = c.fg, bg = c.popup },
+    PmenuSel = { fg = c.white, bg = c.popup_selection, bold = true },
+    PmenuSbar = { bg = c.popup },
+    PmenuThumb = { bg = c.popup_border },
     StatusLine = { fg = c.fg, bg = c.black },
     StatusLineNC = { fg = c.muted, bg = c.black },
     TabLine = { fg = c.gray, bg = c.black },
-    TabLineFill = { bg = c.bg },
+    TabLineFill = { bg = "NONE" },
     TabLineSel = { fg = c.cursor, bg = c.selection, bold = true },
-    WinBar = { fg = c.fg, bg = c.bg },
-    WinBarNC = { fg = c.muted, bg = c.bg },
+    WinBar = { fg = c.fg },
+    WinBarNC = { fg = c.muted },
     Title = { fg = c.cursor, bold = true },
     Directory = { fg = c.blue },
     Question = { fg = c.green },
@@ -129,8 +130,6 @@ local groups = {
     ["@markup.raw"] = { fg = c.green },
     ["@markup.link"] = { fg = c.blue },
     ["@markup.link.url"] = { fg = c.cyan, underline = true },
-    NeoTreeNormal = { fg = c.fg, bg = c.bg },
-    NeoTreeNormalNC = { fg = c.fg, bg = c.bg },
     NeoTreeDirectoryIcon = { fg = c.green },
     NeoTreeDirectoryName = { fg = c.blue },
     NeoTreeRootName = { fg = c.cursor, bold = true },
@@ -138,16 +137,17 @@ local groups = {
     GitSignsAdd = { fg = c.green },
     GitSignsChange = { fg = c.blue },
     GitSignsDelete = { fg = c.red },
-    FzfLuaNormal = { fg = c.fg, bg = c.black },
-    FzfLuaBorder = { fg = c.muted, bg = c.black },
     FzfLuaMatch = { fg = c.bright_green, bold = true },
-    FzfLuaTitle = { fg = c.cursor, bg = c.black, bold = true },
     BlinkCmpLabelMatch = { fg = c.bright_green, bold = true },
     BlinkCmpGhostText = { fg = c.muted },
     FlashLabel = { fg = c.bg, bg = c.bright_yellow, bold = true },
 }
 
 local links = {
+    NormalNC = "Normal",
+    SignColumn = "Normal",
+    NeoTreeNormal = "Normal",
+    NeoTreeNormalNC = "NormalNC",
     lCursor = "Cursor",
     CursorIM = "Cursor",
     VisualNOS = "Visual",
@@ -183,6 +183,10 @@ local links = {
     NeoTreeGitUntracked = "GitSignsAdd",
     NeoTreeGitIgnored = "Comment",
     NeoTreeCursorLine = "CursorLine",
+    LspHoverBorder = "FloatBorder",
+    FzfLuaNormal = "NormalFloat",
+    FzfLuaBorder = "FloatBorder",
+    FzfLuaTitle = "FloatTitle",
     FzfLuaPreviewNormal = "NormalFloat",
     FzfLuaPreviewBorder = "FloatBorder",
     FzfLuaCursorLine = "PmenuSel",
@@ -195,7 +199,7 @@ local links = {
 
 for severity, color in pairs { Error = c.red, Warn = c.yellow, Info = c.blue, Hint = c.cyan, Ok = c.green } do
     groups["Diagnostic" .. severity] = { fg = color }
-    groups["DiagnosticSign" .. severity] = { fg = color, bg = c.bg }
+    groups["DiagnosticSign" .. severity] = { fg = color }
     groups["DiagnosticVirtualText" .. severity] = { fg = color, bg = c.black }
     groups["DiagnosticUnderline" .. severity] = { sp = color, undercurl = true }
 end

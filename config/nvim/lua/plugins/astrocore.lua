@@ -29,7 +29,7 @@ return {
         options = {
             opt = { -- vim.opt.<key>
                 relativenumber = false, -- sets vim.opt.relativenumber
-                number = false, -- sets vim.opt.number
+                number = true, -- sets vim.opt.number
                 spell = false, -- sets vim.opt.spell
                 signcolumn = "yes", -- sets vim.opt.signcolumn to yes
                 wrap = false, -- sets vim.opt.wrap
@@ -51,10 +51,9 @@ return {
         mappings = {
             -- first key is the mode
             n = {
-                ["<leader>J"] = { cmd = ":YqParser<cr>" },
+                ["<leader>J"] = { function() require("parser").parse() end },
                 -- navigate buffer tabs
                 ["tt"] = { cmd = ":tabnew <cr>", desc = "New tab" },
-                ["<leader>G"] = { cmd = ":Guh<cr>", desc = "Guh" },
                 ["tc"] = { cmd = ":tabclose <cr>", desc = "Close tab" },
                 ["<lt>"] = { "<Cmd>tabprevious<CR>", desc = "Previous tab" },
                 [">"] = { "<Cmd>tabnext<CR>", desc = "Next tab" },

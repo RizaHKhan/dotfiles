@@ -93,7 +93,7 @@ return {
                                 function() require("fzf-lua").lsp_document_symbols() end,
                                 desc = "LSP Document Symbols",
                             },
-                            ["<Leader>un"] = {
+                            ["<Leader>uD"] = {
                                 function()
                                     local ok, noice = pcall(require, "noice")
                                     if ok then noice.cmd "dismiss" end
@@ -115,6 +115,12 @@ return {
                     width = 0.85,
                     row = 0.35,
                     col = 0.50,
+                    on_create = function(event)
+                        -- Let fzf handle navigation instead of global terminal-mode mappings.
+                        for _, key in ipairs { "<C-j>", "<C-k>" } do
+                            vim.keymap.set("t", key, key, { buffer = event.bufnr, nowait = true })
+                        end
+                    end,
                     preview = {
                         layout = "horizontal",
                         horizontal = "right:50%",
@@ -126,6 +132,8 @@ return {
                         ["<C-u>"] = "preview-page-up",
                     },
                     fzf = {
+                        ["ctrl-j"] = "down",
+                        ["ctrl-k"] = "up",
                         ["ctrl-d"] = "preview-page-down",
                         ["ctrl-u"] = "preview-page-up",
                         ["ctrl-q"] = "select-all+accept",
@@ -209,6 +217,11 @@ return {
             }
         end,
         keys = {
+            {
+                "<leader>G",
+                function() require("fzf-lua").git_status() end,
+                desc = "Find Git Staged Files",
+            },
             {
                 "H",
                 function() require("fzf-lua").buffers() end,
@@ -328,7 +341,7 @@ return {
                 desc = "Notification History",
             },
             {
-                "<leader>un",
+                "<leader>uD",
                 function()
                     local ok, noice = pcall(require, "noice")
                     if ok then noice.cmd "dismiss" end

@@ -8,9 +8,14 @@ end
 
 -- the focused pane's directory, from what the shell last reported or else its foreground process
 local function focused_cwd(ctx)
+	if not ctx.block_id then return nil end
 	local pwd = rex.block.call(terminal, "pwd", { block_id = ctx.block_id })
-	if pwd and pwd.pwd then
-		return (pwd.pwd:gsub("^file://[^/]*", ""))
+	if pwd and pwd.pwd and pwd.pwd ~= "" then
+		local path = pwd.pwd:match("^file://[^/]*(/.*)$")
+		if path then
+			return (path:gsub("%%(%x%x)", function(byte) return string.char(tonumber(byte, 16)) end))
+		end
+		return pwd.pwd
 	end
 	local fg = foreground(ctx)
 	return fg and fg.cwd
@@ -29,9 +34,13 @@ local function float(spec)
 		title = spec.title,
 		keywords = spec.keywords,
 		run = function(ctx)
+			local cwd = focused_cwd(ctx)
+			if spec.require_cwd and not cwd then
+				error("No working directory for the focused pane")
+			end
 			local _, err = rex.session.new_layer({
 				bounds = spec.bounds or { 0.05, 0.05, 0.9, 0.9 },
-				layout = shell(spec.command, focused_cwd(ctx)),
+				layout = shell(spec.command, cwd),
 				focus = true,
 			})
 			if err then
@@ -42,7 +51,7 @@ local function float(spec)
 end
 
 -- the scripts next to this file, and the float sizes they use
-local scripts = os.getenv("HOME") .. "/.config/rex/scripts/"
+local scripts = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex/scripts/"
 local picker = { 0.25, 0.2, 0.5, 0.5 }
 local prompt = { 0.3, 0.4, 0.4, 0.2 }
 
@@ -58,6 +67,22 @@ float({
 	title = "Lazydocker",
 	keywords = "docker lazydocker float",
 	command = { "lazydocker" },
+})
+
+float({
+	name = "television_float",
+	title = "Television",
+	keywords = "television float",
+	command = { "tv" },
+})
+
+float({
+	name = "make_float",
+	title = "Makefile Targets",
+	keywords = "make makefile target run float",
+	command = { "sh", scripts .. "make-targets.sh" },
+	bounds = { 0.15, 0.15, 0.7, 0.7 },
+	require_cwd = true,
 })
 
 float({

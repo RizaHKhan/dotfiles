@@ -103,6 +103,7 @@ return {
 
     {
         "okuuva/auto-save.nvim",
+        opts = {}, -- initialize the plugin and enable autosave with its defaults
         version = "^1.0.0", -- see https://devhints.io/semver, alternatively use '*' to use the latest tagged release
         cmd = "ASToggle", -- optional for lazy loading on command
         event = { "InsertLeave", "TextChanged" }, -- optional for lazy loading on trigger events
@@ -122,7 +123,6 @@ return {
         -- stylua: ignore
         keys = {
             { "s",     mode = { "n", "x", "o" }, function() require("flash").jump() end,              desc = "Flash" },
-            { "S",     mode = { "n", "x", "o" }, function() require("flash").treesitter() end,        desc = "Flash Treesitter" },
             { "r",     mode = "o",               function() require("flash").remote() end,            desc = "Remote Flash" },
             { "R",     mode = { "o", "x" },      function() require("flash").treesitter_search() end, desc = "Treesitter Search" },
             { "<c-s>", mode = { "c" },           function() require("flash").toggle() end,            desc = "Toggle Flash Search" },
@@ -146,10 +146,29 @@ return {
         "ywpkwon/yank-path.nvim",
         dependencies = { "ibhagwan/fzf-lua" },
         config = function()
-            require("yank-path").setup {
+            local yank_path = require "yank-path"
+            yank_path.setup {
                 default_mapping = false,
                 use_oil = true,
             }
+            yank_path.register_provider(function()
+                -- Atlas reviews use CodeDiff; resolve real paths instead of virtual buffer names.
+                local lifecycle = package.loaded["codediff.ui.lifecycle"]
+                if not lifecycle then return end
+
+                local tab = vim.api.nvim_get_current_tabpage()
+                local buf = vim.api.nvim_get_current_buf()
+                local left, right = lifecycle.get_buffers(tab)
+                if buf ~= left and buf ~= right then return end
+
+                local original, modified = lifecycle.get_paths(tab)
+                local first, second = original, modified
+                if buf == right then
+                    first, second = modified, original
+                end
+                if first and first.absolute ~= "" then return first.absolute end
+                if second and second.absolute ~= "" then return second.absolute end
+            end)
         end,
     },
     {
@@ -262,6 +281,8 @@ return {
             extensions = {
                 model_info = { enable = false },
                 diagnostic = { enable = false },
+                route_info = { enable = false },
+                override = { enable = false },
             },
             features = {
                 pickers = {
@@ -271,11 +292,12 @@ return {
         },
     },
     {
-        "RizaHKhan/yq-parser",
+        dir = "~/yq-parser",
+        lazy = true,
     },
     {
         "basola21/PDFview",
         lazy = false,
         dependencies = { "nvim-telescope/telescope.nvim" },
-    },
+    }
 }

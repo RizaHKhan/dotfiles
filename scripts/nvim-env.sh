@@ -42,7 +42,7 @@ JIRA_OP_REF="$(get_var jira:credential_op_ref)"
 JIRA_BASE_URL="$(get_var jira:base_url)"
 JIRA_EMAIL="$(get_var jira:email)"
 
-if [[ -z "$BITBUCKET_USER" || -z "$BITBUCKET_OP_REF" ]]; then
+if [[ -z "$BITBUCKET_OP_REF" ]]; then
     print -P "%F{red}error:%f could not parse atlas vars from $VARS_FILE" >&2
     exit 1
 fi
@@ -53,7 +53,7 @@ JIRA_TOKEN="$(op read "$JIRA_OP_REF" --no-newline 2>/dev/null || true)"
 
 # Empty values are omitted so the vim.env fallback in atlas.lua still works.
 {
-    print "BITBUCKET_USER=\"$BITBUCKET_USER\""
+    [[ -n "$BITBUCKET_USER" ]] && print "BITBUCKET_USER=\"$BITBUCKET_USER\""
     [[ -n "$BITBUCKET_TOKEN" ]] && print "BITBUCKET_TOKEN=\"$BITBUCKET_TOKEN\""
     [[ -n "$JIRA_BASE_URL" ]] && print "JIRA_BASE_URL=\"$JIRA_BASE_URL\""
     [[ -n "$JIRA_EMAIL" ]] && print "JIRA_EMAIL=\"$JIRA_EMAIL\""
@@ -62,7 +62,7 @@ JIRA_TOKEN="$(op read "$JIRA_OP_REF" --no-newline 2>/dev/null || true)"
 chmod 600 "$ENV_FILE"
 
 print -P "%F{green}wrote%f $ENV_FILE"
-print "  BITBUCKET_USER=$BITBUCKET_USER"
+[[ -n "$BITBUCKET_USER" ]] && print "  BITBUCKET_USER=$BITBUCKET_USER"
 [[ -n "$BITBUCKET_TOKEN" ]] && print "  BITBUCKET_TOKEN=${BITBUCKET_TOKEN:0:12}… (${#BITBUCKET_TOKEN} chars)"
 [[ -n "$JIRA_BASE_URL" ]] && print "  JIRA_BASE_URL=$JIRA_BASE_URL"
 [[ -n "$JIRA_EMAIL" ]] && print "  JIRA_EMAIL=$JIRA_EMAIL"

@@ -102,6 +102,9 @@ return {
                 default_merge_method = "squash",
                 diff = {
                     open_cmd = "CodeDiff",
+                    explorer = {
+                        initial_focus = "diff",
+                    },
                 },
                 repo_config = {
                     -- Maps `workspace/repo` to local paths. Used for checkout, diff (`gd`), and custom actions.
@@ -130,12 +133,12 @@ return {
                         {
                             name = "Others",
                             key = "2",
-                            layout = "grouped", -- "compact", "grouped", or "plain"
+                            layout = "plain", -- Keep Atlas's newest-updated order across repos (gpm filters merged PRs).
                             search = repository_search("camcloud", "~/camcloud/repos") .. ' author.nickname != "rkhan"',
                         },
                         {
                             name = "Mobile",
-                            key = "m",
+                            key = "3",
                             layout = "plain", -- "compact" or "plain"
                             search = "repo:camcloud/camcloud-ios-v2 repo:camcloud/camcloud-android-v2"
                                 .. ' author.nickname != ""',
@@ -146,22 +149,10 @@ return {
                     ---@type AtlasGitHubViewConfig[]
                     views = {
                         {
-                            name = "My PRs",
+                            name = "All PRs",
                             key = "1",
                             layout = "grouped", -- "compact", "grouped", or "plain"
-                            search = "author:@me sort:updated-desc",
-                        },
-                        {
-                            name = "Repo",
-                            key = "2",
-                            layout = "grouped", -- "compact", "grouped", or "plain"
-                            search = "repo:seanseaver/LabSpend-Laravel sort:updated-desc author:seanseaver",
-                        },
-                        {
-                            name = "Other",
-                            key = "3",
-                            layout = "grouped", -- "compact", "grouped", or "plain"
-                            search = "repo:seanseaver/LabSpend-Laravel sort:updated-desc -author:@me -author:seanseaver",
+                            search = "repo:seanseaver/LabSpend-Laravel sort:updated-desc",
                         },
                     },
                 },
@@ -204,14 +195,7 @@ return {
                     ---@type AtlasJiraViewConfig[]
                     views = {
                         {
-                            name = "ALE-7582",
-                            key = "E",
-                            layout = "plain",
-                            jql = 'key = ALE-7582 OR parent = ALE-7582 OR issue in linkedIssues("ALE-7582") ORDER BY status ASC, updated DESC',
-                        },
-                        {
                             name = "My Board",
-                            key = "M",
                             layout = "plain",
                             jql = "project = ALE ORDER BY updated DESC",
                         },
