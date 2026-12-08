@@ -110,6 +110,9 @@ return {
             local actions = require "fzf-lua.actions"
             return {
                 "default-title",
+                fzf_opts = {
+                    ["--layout"] = "default", -- Put the prompt at the bottom, like fff.
+                },
                 winopts = {
                     height = 0.85,
                     width = 0.85,

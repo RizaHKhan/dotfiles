@@ -8,12 +8,16 @@ end
 
 -- the focused pane's directory, from what the shell last reported or else its foreground process
 local function focused_cwd(ctx)
-	if not ctx.block_id then return nil end
+	if not ctx.block_id then
+		return nil
+	end
 	local pwd = rex.block.call(terminal, "pwd", { block_id = ctx.block_id })
 	if pwd and pwd.pwd and pwd.pwd ~= "" then
 		local path = pwd.pwd:match("^file://[^/]*(/.*)$")
 		if path then
-			return (path:gsub("%%(%x%x)", function(byte) return string.char(tonumber(byte, 16)) end))
+			return (path:gsub("%%(%x%x)", function(byte)
+				return string.char(tonumber(byte, 16))
+			end))
 		end
 		return pwd.pwd
 	end
@@ -99,4 +103,3 @@ float({
 	command = { scripts .. "zoxide.sh" },
 	bounds = picker,
 })
-

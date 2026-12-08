@@ -215,6 +215,51 @@ function web-x
         --output table
 end
 
+function sql --description 'Pick and open a saved vi-sql connection'
+    for tool in vi-sql fzf
+        if not type -q $tool
+            echo "sql: $tool is not installed" >&2
+            return 127
+        end
+    end
+
+    set -l connections (vi-sql --connection-list); or return $status
+    set -l names
+    set -l width 0
+    for line in $connections
+        if test $width -eq 0
+            # The header has a 3-character prefix; data rows have a 2-character prefix.
+            set -l heading (string match -rg '^( +NAME +)URL *$' -- "$line")
+            if test -n "$heading"
+                set width (math (string length -- "$heading") - 3)
+            end
+            continue
+        end
+        test -n "$line"; or break  # The table ends before the current-connection legend.
+        string match -rq '^[ *] ' -- "$line"; or continue
+        string match -rq '^ +---- +--- *$' -- "$line"; and continue
+        set -l name (string sub --start 3 --length $width -- "$line" | string trim --right)
+        test -n "$name"; and set -a names "$name"
+    end
+
+    if not set -q names[1]
+        echo 'sql: no saved vi-sql connections found' >&2
+        return 1
+    end
+
+    set -l name (printf '%s\n' $names | env FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf --prompt='vi-sql > ')
+    switch $status
+        case 0
+            test -n "$name"; or return 0
+            vi-sql --connection-name="$name"
+        case 1 130
+            return 0  # No match or cancelled.
+        case '*'
+            echo 'sql: could not open the connection picker' >&2
+            return 1
+    end
+end
+
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init2.fish 2>/dev/null || :

@@ -3,6 +3,7 @@ local c = {
     bg = "#0e170f", -- for text on accents; the editor canvas uses the terminal default
     fg = "#c6d5c2",
     cursor = "#8fd48f",
+    cursor_line = "#304333",
     selection = "#27402a",
     white = "#e4eee1",
     black = "#1a261b",
@@ -47,7 +48,7 @@ local groups = {
     FloatBorder = { fg = c.popup_border, bg = c.popup },
     FloatTitle = { fg = c.cursor, bg = c.popup, bold = true },
     Cursor = { fg = c.bg, bg = c.cursor },
-    CursorLine = { bg = c.black },
+    CursorLine = { bg = c.cursor_line },
     CursorColumn = { bg = c.black },
     ColorColumn = { bg = c.black },
     LineNr = { fg = c.muted },
