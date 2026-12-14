@@ -127,10 +127,25 @@ return {
         mappings = {
             n = {
                 -- a `cond` key can provided as the string of a server capability to be required to attach, or a function with `client` and `bufnr` parameters from the `on_attach` that returns a boolean
+                gd = {
+                    function() require("snacks").picker.lsp_definitions { auto_confirm = false } end,
+                    desc = "Goto Definition",
+                    cond = "textDocument/definition",
+                },
                 gD = {
-                    function() vim.lsp.buf.declaration() end,
-                    desc = "Declaration of current symbol",
+                    function() require("snacks").picker.lsp_declarations { auto_confirm = false } end,
+                    desc = "Goto Declaration",
                     cond = "textDocument/declaration",
+                },
+                gI = {
+                    function() require("snacks").picker.lsp_implementations { auto_confirm = false } end,
+                    desc = "Goto Implementation",
+                    cond = "textDocument/implementation",
+                },
+                gy = {
+                    function() require("snacks").picker.lsp_type_definitions { auto_confirm = false } end,
+                    desc = "Goto Type Definition",
+                    cond = "textDocument/typeDefinition",
                 },
                 ["<Leader>lr"] = false, -- disable LSP rename to allow Laravel routes keybinding
                 ["<Leader>uY"] = {

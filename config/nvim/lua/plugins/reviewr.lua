@@ -172,7 +172,7 @@ return {
     end,
     keys = {
         { "<leader>Y", function() comment(false) end, desc = "Agent comments: comment line" },
-        { "L", list_comments, desc = "Agent comments: list" },
+        { "<leader>L", list_comments, desc = "Agent comments: list" },
         { "C", function() comment(true) end, mode = "x", desc = "Agent comments: comment selection" },
         { "S", send_comments, desc = "Agent comments: send to agent" },
     },

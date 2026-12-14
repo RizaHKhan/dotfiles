@@ -196,6 +196,13 @@ return {
                     views = {
                         {
                             name = "My Board",
+                            key = "1",
+                            layout = "plain",
+                            jql = "project = ALE AND assignee = currentUser() ORDER BY updated DESC",
+                        },
+                        {
+                            name = "All",
+                            key = "2",
                             layout = "plain",
                             jql = "project = ALE ORDER BY updated DESC",
                         },
@@ -224,10 +231,29 @@ return {
             return render_pulls(opts)
         end
 
-        -- Atlas' Jira config accepts `components = { editor = true }`, but the
-        -- installed editor does not render project fields yet. Until that lands,
-        -- default ALE's required Components field so Jira accepts issue creation.
         if jira_enabled then
+            -- JQL cannot specify a custom status order. Group each loaded page before Atlas builds its issue tree.
+            local issues_state = require "atlas.issues.state"
+            issues_state._dotfiles_set_issues = issues_state._dotfiles_set_issues or issues_state.set_issues
+            local set_issues = issues_state._dotfiles_set_issues
+            local status_order = { ["in progress"] = 1, resolved = 3, closed = 4 }
+            issues_state.set_issues = function(issues)
+                local provider, view = issues_state.provider, issues_state.view
+                if provider and provider.id == "jira" and view and view.name == "My Board" then
+                    local buckets = { {}, {}, {}, {} }
+                    for _, issue in ipairs(issues) do
+                        local rank = status_order[(issue.status or ""):lower()] or 2
+                        table.insert(buckets[rank], issue)
+                    end
+                    issues = {}
+                    for _, bucket in ipairs(buckets) do
+                        vim.list_extend(issues, bucket)
+                    end
+                end
+                return set_issues(issues)
+            end
+
+            -- The installed Atlas editor cannot set project fields yet, so default ALE's required Components field.
             local jira_issues = require "atlas.issues.providers.jira.api.issues"
             jira_issues._dotfiles_create_issue = jira_issues._dotfiles_create_issue or jira_issues.create_issue
             local create_issue = jira_issues._dotfiles_create_issue

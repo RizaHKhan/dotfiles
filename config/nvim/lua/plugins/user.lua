@@ -144,7 +144,6 @@ return {
     },
     {
         "ywpkwon/yank-path.nvim",
-        dependencies = { "ibhagwan/fzf-lua" },
         config = function()
             local yank_path = require "yank-path"
             yank_path.setup {
@@ -286,7 +285,7 @@ return {
             },
             features = {
                 pickers = {
-                    provider = "fzf-lua", -- telescope | fzf-lua | snacks | ui.select
+                    provider = "snacks",
                 },
             },
         },

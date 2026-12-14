@@ -34,4 +34,5 @@ return {
     { import = "astrocommunity.test.neotest" },
     { import = "astrocommunity.utility.lua-json5" },
     { import = "astrocommunity.utility.noice-nvim" },
+    { import = "astrocommunity.recipes.picker-nvchad-theme" },
 }
