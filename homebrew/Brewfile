@@ -1,6 +1,5 @@
 tap "gitguardian/tap"
 tap "sst/tap"               # for opencode
-tap "nikitabobko/tap"       # for aerospace
 
 # ───────────────────────────────
 # CLI Utilities
@@ -112,7 +111,6 @@ cask "mitmproxy"            # http proxy
 cask "fork"                 # git gui
 cask "tailscale-app"        # vpn mesh network
 
-cask "postman"              # api client
 cask "sublime-text"         # text editor
 cask "xcodes-app"           # xcode version manager
 cask "swiftformat-for-xcode" # xcode swift formatter
@@ -121,6 +119,5 @@ cask "raycast"              # spotlight replacement
 cask "google-chrome"        # web browser
 cask "shortcat"             # mouse-free navigation
 cask "kindavim"             # vim keybindings for mac apps
-cask "aerospace"            # tiling window manager
 cask "claude-code"          # ai assistant
 cask "momenbasel/tap/puremac"

@@ -58,10 +58,6 @@ dotfiles:
       dest: "{{ ansible_facts['env']['HOME'] }}/.config/lazygit",
     }
   - {
-      src: "{{ playbook_dir }}/../config/aerospace",
-      dest: "{{ ansible_facts['env']['HOME'] }}/.config/aerospace",
-    }
-  - {
       src: "{{ playbook_dir }}/../config/opencode",
       dest: "{{ ansible_facts['env']['HOME'] }}/.config/opencode",
     }
