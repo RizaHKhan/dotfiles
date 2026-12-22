@@ -63,6 +63,8 @@ return {
                 filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
                 settings = {
                     vtsls = {
+                        -- Use the project's node_modules/typescript; the bundled one can lag its tsconfig (e.g. lib ES2025).
+                        autoUseWorkspaceTsdk = true,
                         tsserver = {
                             globalPlugins = {
                                 {

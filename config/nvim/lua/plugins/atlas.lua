@@ -125,16 +125,10 @@ return {
                 bitbucket = {
                     views = {
                         {
-                            name = "Me",
+                            name = "All PRs",
                             key = "1",
-                            layout = "compact", -- "compact" or "plain"
-                            search = repository_search("camcloud", "~/camcloud/repos") .. ' author.nickname = "rkhan"',
-                        },
-                        {
-                            name = "Others",
-                            key = "2",
-                            layout = "plain", -- Keep Atlas's newest-updated order across repos (gpm filters merged PRs).
-                            search = repository_search("camcloud", "~/camcloud/repos") .. ' author.nickname != "rkhan"',
+                            layout = "plain", -- Keep title order across repos.
+                            search = repository_search("camcloud", "~/camcloud/repos"),
                         },
                         {
                             name = "Mobile",
@@ -211,14 +205,14 @@ return {
             },
         }
 
-        -- Atlas has no Bitbucket title-sort option. Sort the Me view's loaded page
+        -- Atlas has no Bitbucket title-sort option. Sort the All PRs view's loaded page
         -- before rendering so refreshes and individual PR updates keep title order.
         local pulls_renderer = require "atlas.pulls.ui.dashboard.renderer"
         pulls_renderer._dotfiles_render = pulls_renderer._dotfiles_render or pulls_renderer.render
         local render_pulls = pulls_renderer._dotfiles_render
         pulls_renderer.render = function(opts)
             local state = require "atlas.pulls.state"
-            if state.provider and state.provider.id == "bitbucket" and state.view and state.view.name == "Me" then
+            if state.provider and state.provider.id == "bitbucket" and state.view and state.view.name == "All PRs" then
                 table.sort(state.pulls, function(left, right)
                     local left_title = (left.title or ""):lower()
                     local right_title = (right.title or ""):lower()
