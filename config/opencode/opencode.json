@@ -1,46 +1,44 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode/big-pickle",
-  "autoupdate": true,
-  "lsp": true,
+  "update": "auto",
+  "share": "manual",
+  "username": "khanr",
   "mcp": {
-    "playwright": {
-      "type": "local",
-      "enabled": true,
-      "command": [
-        "docker",
-        "run",
-        "-i",
-        "--rm",
-        "--init",
-        "--pull=always",
-        "mcr.microsoft.com/playwright/mcp"
-      ]
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "docker",
+          "run",
+          "-i",
+          "--rm",
+          "--init",
+          "--pull=always",
+          "mcr.microsoft.com/playwright/mcp"
+        ]
+      }
     }
   },
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "*": "allow",
-      "git commit *": "deny",
-      "git push *": "deny",
-      "ssh *": "deny",
-      "npm *": "allow",
-      "pytest *": "allow",
-      "aws *": "deny",
-      "*/aws *": "deny",
-      "bash -c *aws*": "deny",
-      "sh -c *aws*": "deny",
-      "pip install awscli*": "deny",
-      "pip3 install awscli*": "deny",
-      "python*import boto3*": "deny",
-      "python*import botocore*": "deny",
-      "node*aws-sdk*": "deny",
-      "node*@aws-sdk*": "deny"
-    },
-    "webfetch": "allow"
-  },
-  "command": {
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "ssh *", "effect": "deny" },
+    { "action": "shell", "resource": "aws *", "effect": "deny" },
+    { "action": "shell", "resource": "*/aws *", "effect": "deny" },
+    { "action": "shell", "resource": "bash -c *aws*", "effect": "deny" },
+    { "action": "shell", "resource": "sh -c *aws*", "effect": "deny" },
+    { "action": "shell", "resource": "pip install awscli*", "effect": "deny" },
+    { "action": "shell", "resource": "pip3 install awscli*", "effect": "deny" },
+    { "action": "shell", "resource": "python*import boto3*", "effect": "deny" },
+    { "action": "shell", "resource": "python*import botocore*", "effect": "deny" },
+    { "action": "shell", "resource": "node*aws-sdk*", "effect": "deny" },
+    { "action": "shell", "resource": "node*@aws-sdk*", "effect": "deny" }
+  ],
+  "commands": {
     "test": {
       "template": "Run the test suite and fix any failures",
       "description": "Run tests"
@@ -59,10 +57,5 @@
       "dist/**",
       "build/**"
     ]
-  },
-  "agent": { },
-  "share": "manual",
-  "username": "khanr",
-  "plugin": [],
-  "provider": { }
+  }
 }
