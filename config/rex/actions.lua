@@ -1,6 +1,7 @@
 local terminal = "com.superlogical.terminal"
 local fs = "com.superlogical.fs.browser"
 local zoxide = require("lua/zoxide")
+local make = require("lua/make")
 
 -- the focused pane's foreground process, with its name, pid and cwd
 local function foreground(ctx)
@@ -65,8 +66,7 @@ local function picker(spec)
 	})
 end
 
--- the scripts next to this file, and the float sizes they use
-local scripts = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex/scripts/"
+-- float sizes
 -- local picker = { 0.25, 0.2, 0.5, 0.5 }
 -- local prompt = { 0.3, 0.4, 0.4, 0.2 }
 
@@ -92,19 +92,62 @@ float({
 })
 
 float({
-	name = "make_float",
-	title = "Makefile Targets",
-	keywords = "make makefile target run float",
-	command = { "sh", scripts .. "make-targets.sh" },
-	bounds = { 0.15, 0.15, 0.7, 0.7 },
-	require_cwd = true,
-})
-
-float({
 	name = "gitbutler_float",
 	title = "gitbutler",
 	keywords = "gitbutler float",
 	command = { "but", "tui" },
+})
+
+picker({
+	name = "make",
+	title = "Makefile Targets",
+	keywords = "make makefile target run",
+	run = function(ctx)
+		local cwd = focused_cwd(ctx)
+		if not cwd then
+			error("No working directory for the focused pane")
+		end
+
+		local dir, name = make.find(cwd)
+		if not dir then
+			error("No Makefile at or above " .. cwd)
+		end
+
+		local items = make.targets(dir, name)
+		if #items == 0 then
+			error("No targets in " .. dir .. "/" .. name)
+		end
+
+		local target = rex.ui.pick({
+			title = "make (" .. (dir:match("([^/]+)/?$") or dir) .. ")",
+			placeholder = "Filter targets",
+			items = items,
+		})
+		if target == nil then
+			return
+		end
+
+		-- run below the focused pane and keep it open so the output can be read
+		local _, err = rex.session.new_split({
+			anchor_id = ctx.block_id,
+			direction = "vertical",
+			side = "after",
+			ratio = 0.6,
+			focus = true,
+			layout = rex.layout.block({
+				flavor = terminal .. ".shell",
+				label = "make " .. target,
+				options = {
+					command = { "make", "-f", name, target },
+					cwd = dir,
+					exit = { on_completion = false },
+				},
+			}),
+		})
+		if err then
+			error(err)
+		end
+	end,
 })
 
 picker({
