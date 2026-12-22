@@ -41,11 +41,11 @@ quitOnTopLevelReturn: true
 # Uncomment if you want per-repo overrides later
 # localConfig:
 #   enabled: true
-# Opens a free opencode model (opencode/mimo-v2.5-free) to generate
-# conventional-commit candidates, pick one with fzf, then commit.
+# Under ~/camcloud/repos, use the branch's Jira key and title when available.
+# Otherwise, pick an OpenCode-generated message with fzf. Both open the commit editor.
 customCommands:
   - key: "<c-o>"
-    description: "Pick AI commit"
+    description: "Draft commit message"
     command: "fish -c ai-commit"
     context: "files"
     output: terminal
