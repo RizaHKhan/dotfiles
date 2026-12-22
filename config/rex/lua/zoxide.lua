@@ -1,5 +1,4 @@
 local M = {}
-
 local function zoxide_list_in_table()
 	local r, err = rex.exec({ "zoxide", "query", "-l" }, { env = { PATH = rex.exec.login_path() } })
 
@@ -34,7 +33,7 @@ M.directories = directories
 M.find_name_by_dir = function(path)
 	for _, dir in ipairs(directories) do
 		if dir.id == path then
-			return dir.name
+			return dir.title
 		end
 	end
 	return nil

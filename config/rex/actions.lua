@@ -149,12 +149,18 @@ picker({
 			return
 		end
 
-		local label = zoxide.find_name_by_dir(cwd)
+		local label = zoxide.find_name_by_dir(cwd) or cwd:match("([^/]+)/?$") or cwd
 
 		rex.call("session.create", {
-			title = label,
-			cwd = cwd,
-			focus = true,
+			label = label,
+			initial_windows = {
+				{
+					layout = rex.layout.block({
+						flavor = "com.superlogical.terminal.shell",
+						options = { cwd = cwd, focus = true },
+					}),
+				},
+			},
 		})
 	end,
 })
