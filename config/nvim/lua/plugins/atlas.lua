@@ -79,6 +79,24 @@ return {
                                 require("atlas.pulls.actions").run("submit_review", context, done)
                             end,
                         },
+                        {
+                            key = "gL",
+                            desc = "Edit labels",
+                            callback = function(context, done)
+                                require("atlas.pulls.actions").run("labels", context, done)
+                            end,
+                        },
+                    },
+                },
+                issues = {
+                    custom = {
+                        {
+                            key = "gL",
+                            desc = "Edit labels",
+                            callback = function(context, done)
+                                require("atlas.issues.actions").run("labels", context, done)
+                            end,
+                        },
                     },
                 },
             },

@@ -11,6 +11,12 @@
     "prompt.autocomplete.next": "down,ctrl+n,ctrl+j",
     "session.page.up": "pageup,ctrl+alt+k",
     "session.page.down": "pagedown,ctrl+alt+j",
+    "session.new": "<leader>n,ctrl+n",
+    "session.list": "<leader>l,ctrl+o",
+    "model.list": "<leader>m,ctrl+m",
+    "session.delete": "ctrl+d,<leader>d",
+    "session.tab.previous": "ctrl+shift+tab,alt+up,ctrl+h",
+    "session.tab.next": "ctrl+tab,alt+down,ctrl+l",
     "messages.copy": [
       "<leader>y",
       "ctrl+shift+c"
