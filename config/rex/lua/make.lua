@@ -44,7 +44,7 @@ function M.targets(dir, name)
 	-- make's database includes targets from included makefiles and expanded variables
 	local r, err = rex.exec(
 		{ "make", "-pRrq", "-f", name, ":" },
-		{ cwd = dir, env = { PATH = rex.exec.login_path() }, timeout = 10 }
+		{ cwd = dir, timeout = 10 }
 	)
 	if not r then
 		error("make failed: " .. tostring(err))

@@ -1,10 +1,12 @@
 local M = {}
 local function zoxide_list_in_table()
-	local r, err = rex.exec({ "zoxide", "query", "-l" }, { env = { PATH = rex.exec.login_path() } })
+	-- The Rex server starts with launchd's minimal PATH, which has no Homebrew.
+	local path = "/opt/homebrew/bin:/usr/local/bin:" .. (os.getenv("PATH") or "/usr/bin:/bin")
+	local r, err = rex.exec({ "zoxide", "query", "-l" }, { env = { PATH = path } })
 
 	if not r or not r.ok then
-		rex.log("warn", "zoxide failed" .. (err or r.stderr))
-		return
+		rex.log("warn", "zoxide failed: " .. tostring(err or (r and r.stderr)))
+		return {}
 	end
 
 	local home = os.getenv("HOME") or ""
@@ -15,23 +17,34 @@ local function zoxide_list_in_table()
 			break
 		end
 
-		table.insert(items, {
-			id = dir,
-			title = dir:match("([^/]+)/?$") or dir,
-			subtitle = dir:gsub("^" .. home:gsub("%p", "%%%0"), "~"),
-			icon = "folder",
-		})
+		-- Only repository roots; .git is a directory, or a file in worktrees and submodules.
+		local git = io.open(dir .. "/.git", "r")
+		if git then
+			git:close()
+			table.insert(items, {
+				id = dir,
+				title = dir:match("([^/]+)/?$") or dir,
+				subtitle = dir:gsub("^" .. home:gsub("%p", "%%%0"), "~"),
+				icon = "folder",
+			})
+		end
 	end
 
 	return items
 end
 
 
-local directories = zoxide_list_in_table()
-M.directories = directories
+-- Loaded lazily: rex.exec is not callable while init.lua is loading.
+setmetatable(M, {
+	__index = function(_, key)
+		if key == "directories" then
+			return zoxide_list_in_table()
+		end
+	end,
+})
 
 M.find_name_by_dir = function(path)
-	for _, dir in ipairs(directories) do
+	for _, dir in ipairs(M.directories) do
 		if dir.id == path then
 			return dir.title
 		end
